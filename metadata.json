@@ -1,0 +1,6 @@
+{
+  "name": "My 2026 – Digital Memory Archive",
+  "description": "Personal digital museum and 2027 vision archive for Shaik Mulla Sadik featuring verified 2026 achievements, AI projects, timeline, memory vault, and interactive goal tracker.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

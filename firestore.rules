@@ -1,0 +1,347 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedOwner() {
+      return isVerifiedUser() && request.auth.token.email == 'shaikmullasadik01@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedOwner() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isStringList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || val[0] is string);
+    }
+
+    function isSafeUrl(val, maxLen) {
+      return val is string && val.size() <= maxLen && (val == '' || val.matches('^https://.*') || val.matches('^/src/assets/.*'));
+    }
+
+    function isOptionalUrl(data, key, maxLen) {
+      return !(key in data) || isSafeUrl(data[key], maxLen);
+    }
+
+    // Entity validation blueprints
+    function isValidProfile(data) {
+      return data.keys().hasAll(['name', 'appTitle', 'tagline', 'heroTitle', 'heroSubtitle', 'intro', 'visionTitle', 'motto', 'finalMessage', 'isPublic', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'appTitle', 'tagline', 'heroTitle', 'heroSubtitle', 'intro', 'githubUrl', 'visionTitle', 'motto', 'finalMessage', 'isPublic', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.appTitle is string && data.appTitle.size() >= 1 && data.appTitle.size() <= 120
+        && data.tagline is string && data.tagline.size() >= 1 && data.tagline.size() <= 200
+        && data.heroTitle is string && data.heroTitle.size() >= 1 && data.heroTitle.size() <= 160
+        && data.heroSubtitle is string && data.heroSubtitle.size() >= 1 && data.heroSubtitle.size() <= 400
+        && data.intro is string && data.intro.size() >= 1 && data.intro.size() <= 1200
+        && isOptionalUrl(data, 'githubUrl', 300)
+        && data.visionTitle is string && data.visionTitle.size() >= 1 && data.visionTitle.size() <= 160
+        && data.motto is string && data.motto.size() >= 1 && data.motto.size() <= 240
+        && data.finalMessage is string && data.finalMessage.size() >= 1 && data.finalMessage.size() <= 800
+        && data.isPublic is bool
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['title', 'summary', 'description', 'category', 'status', 'techStack', 'highlights', 'featured', 'sortOrder', 'isPublic', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'summary', 'description', 'category', 'status', 'techStack', 'highlights', 'githubUrl', 'liveUrl', 'evidenceUrl', 'imageUrl', 'featured', 'sortOrder', 'isPublic', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 280
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 2500
+        && data.category in ['AI & Gemini', 'Security & Codex', 'Sustainability', 'Future Experiments', 'Cloud & Web']
+        && data.status in ['Live', 'In Progress', 'Exploring', 'Planned']
+        && isStringList(data.techStack, 12)
+        && isStringList(data.highlights, 8)
+        && isOptionalUrl(data, 'githubUrl', 400)
+        && isOptionalUrl(data, 'liveUrl', 400)
+        && isOptionalUrl(data, 'evidenceUrl', 400)
+        && isOptionalUrl(data, 'imageUrl', 600)
+        && data.featured is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.isPublic is bool
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAchievement(data) {
+      return data.keys().hasAll(['title', 'organization', 'period', 'description', 'highlights', 'iconName', 'sortOrder', 'isPublic', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'organization', 'period', 'description', 'metricLabel', 'metricValue', 'highlights', 'projectTitle', 'githubUrl', 'liveUrl', 'evidenceUrl', 'iconName', 'sortOrder', 'isPublic', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.organization is string && data.organization.size() >= 1 && data.organization.size() <= 120
+        && data.period is string && data.period.size() >= 1 && data.period.size() <= 80
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 1200
+        && isOptionalString(data, 'metricLabel', 80)
+        && isOptionalString(data, 'metricValue', 40)
+        && isStringList(data.highlights, 8)
+        && isOptionalString(data, 'projectTitle', 120)
+        && isOptionalUrl(data, 'githubUrl', 400)
+        && isOptionalUrl(data, 'liveUrl', 400)
+        && isOptionalUrl(data, 'evidenceUrl', 400)
+        && data.iconName is string && data.iconName.size() >= 1 && data.iconName.size() <= 40
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.isPublic is bool
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTimelineEvent(data) {
+      return data.keys().hasAll(['period', 'title', 'summary', 'highlights', 'badges', 'sortOrder', 'isPublic', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['period', 'title', 'summary', 'notes', 'highlights', 'badges', 'imageUrl', 'sortOrder', 'isPublic', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.period is string && data.period.size() >= 1 && data.period.size() <= 80
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 400
+        && isOptionalString(data, 'notes', 1500)
+        && isStringList(data.highlights, 8)
+        && isStringList(data.badges, 6)
+        && isOptionalUrl(data, 'imageUrl', 600)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.isPublic is bool
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMemory(data) {
+      return data.keys().hasAll(['title', 'description', 'category', 'month', 'year', 'tags', 'isPublic', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'description', 'notes', 'category', 'month', 'year', 'imageUrl', 'storagePath', 'tags', 'isPublic', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 800
+        && isOptionalString(data, 'notes', 2000)
+        && data.category in ['Photograph', 'Certificate', 'Screenshot', 'Moment', 'Milestone']
+        && data.month is string && data.month.size() >= 1 && data.month.size() <= 40
+        && data.year is number && data.year >= 2020 && data.year <= 2035
+        && isOptionalUrl(data, 'imageUrl', 800)
+        && isOptionalString(data, 'storagePath', 400)
+        && isStringList(data.tags, 8)
+        && data.isPublic is bool
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGoal(data) {
+      return data.keys().hasAll(['category', 'title', 'progress', 'completed', 'milestones', 'sortOrder', 'isPublic', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['category', 'title', 'description', 'progress', 'completed', 'targetMonth', 'milestones', 'sortOrder', 'isPublic', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.category in ['Career', 'Technology', 'Projects', 'Personal Growth']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && isOptionalString(data, 'description', 800)
+        && data.progress is number && data.progress >= 0 && data.progress <= 100
+        && data.completed is bool
+        && isOptionalString(data, 'targetMonth', 40)
+        && isStringList(data.milestones, 8)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.isPublic is bool
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTechnology(data) {
+      return data.keys().hasAll(['name', 'category', 'sortOrder', 'isPublic', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'category', 'focusArea', 'note', 'sortOrder', 'isPublic', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.category in ['Currently Learning', 'Used in Projects', 'Exploring Next']
+        && isOptionalString(data, 'focusArea', 100)
+        && isOptionalString(data, 'note', 300)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.isPublic is bool
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['senderName', 'senderEmail', 'subject', 'body', 'read', 'createdAt'])
+        && data.keys().hasOnly(['senderName', 'senderEmail', 'subject', 'body', 'read', 'createdAt'])
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 100
+        && data.senderEmail is string && data.senderEmail.size() >= 3 && data.senderEmail.size() <= 160
+        && data.senderEmail.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 160
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 2000
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminRole(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    // Archive owner profile
+    match /profile/{profileId} {
+      allow get: if isValidId(profileId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create: if isValidId(profileId) && isValidProfile(incoming()) && isAdmin()
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(profileId) && isValidProfile(incoming()) && isAdmin()
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'appTitle', 'tagline', 'heroTitle', 'heroSubtitle', 'intro', 'githubUrl', 'visionTitle', 'motto', 'finalMessage', 'isPublic', 'updatedAt']);
+      allow delete: if isValidId(profileId) && isAdmin();
+    }
+
+    // Portfolio projects
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create: if isValidId(projectId) && isValidProject(incoming()) && isAdmin()
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(projectId) && isValidProject(incoming()) && isAdmin()
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'summary', 'description', 'category', 'status', 'techStack', 'highlights', 'githubUrl', 'liveUrl', 'evidenceUrl', 'imageUrl', 'featured', 'sortOrder', 'isPublic', 'updatedAt']);
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    // Verified 2026 achievements
+    match /achievements/{achievementId} {
+      allow get: if isValidId(achievementId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create: if isValidId(achievementId) && isValidAchievement(incoming()) && isAdmin()
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(achievementId) && isValidAchievement(incoming()) && isAdmin()
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'organization', 'period', 'description', 'metricLabel', 'metricValue', 'highlights', 'projectTitle', 'githubUrl', 'liveUrl', 'evidenceUrl', 'iconName', 'sortOrder', 'isPublic', 'updatedAt']);
+      allow delete: if isValidId(achievementId) && isAdmin();
+    }
+
+    // 2026 timeline events
+    match /timeline/{eventId} {
+      allow get: if isValidId(eventId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create: if isValidId(eventId) && isValidTimelineEvent(incoming()) && isAdmin()
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(eventId) && isValidTimelineEvent(incoming()) && isAdmin()
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['period', 'title', 'summary', 'notes', 'highlights', 'badges', 'imageUrl', 'sortOrder', 'isPublic', 'updatedAt']);
+      allow delete: if isValidId(eventId) && isAdmin();
+    }
+
+    // Memory vault items
+    match /memories/{memoryId} {
+      allow get: if isValidId(memoryId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create: if isValidId(memoryId) && isValidMemory(incoming()) && isAdmin()
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(memoryId) && isValidMemory(incoming()) && isAdmin()
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'notes', 'category', 'month', 'year', 'imageUrl', 'storagePath', 'tags', 'isPublic', 'updatedAt']);
+      allow delete: if isValidId(memoryId) && isAdmin();
+    }
+
+    // 2027 vision board goals
+    match /goals/{goalId} {
+      allow get: if isValidId(goalId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create: if isValidId(goalId) && isValidGoal(incoming()) && isAdmin()
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(goalId) && isValidGoal(incoming()) && isAdmin()
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['category', 'title', 'description', 'progress', 'completed', 'targetMonth', 'milestones', 'sortOrder', 'isPublic', 'updatedAt']);
+      allow delete: if isValidId(goalId) && isAdmin();
+    }
+
+    // Technology journey skills
+    match /technologies/{techId} {
+      allow get: if isValidId(techId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create: if isValidId(techId) && isValidTechnology(incoming()) && isAdmin()
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(techId) && isValidTechnology(incoming()) && isAdmin()
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'focusArea', 'note', 'sortOrder', 'isPublic', 'updatedAt']);
+      allow delete: if isValidId(techId) && isAdmin();
+    }
+
+    // Private visitor contact messages (strictly admin-only reads)
+    match /messages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId) && isValidMessage(incoming())
+        && incoming().read == false
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(messageId) && isValidMessage(incoming()) && isAdmin()
+        && incoming().senderName == existing().senderName
+        && incoming().senderEmail == existing().senderEmail
+        && incoming().subject == existing().subject
+        && incoming().body == existing().body
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    // Authorized admin UIDs
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isValidAdminRole(incoming()) && isAdmin()
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+  }
+}

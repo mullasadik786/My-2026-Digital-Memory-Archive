@@ -1,0 +1,190 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Profile",
+      "description": "Public archive profile and narrative metadata for the owner.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "appTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "tagline": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "heroTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "heroSubtitle": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "intro": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "githubUrl": { "type": "string", "maxLength": 300, "pattern": "^https://" },
+        "visionTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "motto": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "finalMessage": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "isPublic": { "type": "boolean" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "appTitle", "tagline", "heroTitle", "heroSubtitle", "intro", "visionTitle", "motto", "finalMessage", "isPublic", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "A project showcased in the 2026 portfolio archive.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 280 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "category": { "type": "string", "enum": ["AI & Gemini", "Security & Codex", "Sustainability", "Future Experiments", "Cloud & Web"] },
+        "status": { "type": "string", "enum": ["Live", "In Progress", "Exploring", "Planned"] },
+        "techStack": { "type": "array", "description": "Up to 12 technologies." },
+        "highlights": { "type": "array", "description": "Up to 8 concise highlights." },
+        "githubUrl": { "type": "string", "maxLength": 400 },
+        "liveUrl": { "type": "string", "maxLength": 400 },
+        "evidenceUrl": { "type": "string", "maxLength": 400 },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "featured": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "isPublic": { "type": "boolean" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "summary", "description", "category", "status", "techStack", "highlights", "featured", "sortOrder", "isPublic", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Achievement": {
+      "title": "Achievement",
+      "description": "A verified 2026 learning milestone, program, or build showcase.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "organization": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "period": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "metricLabel": { "type": "string", "maxLength": 80 },
+        "metricValue": { "type": "string", "maxLength": 40 },
+        "highlights": { "type": "array", "description": "Up to 8 highlights." },
+        "projectTitle": { "type": "string", "maxLength": 120 },
+        "githubUrl": { "type": "string", "maxLength": 400 },
+        "liveUrl": { "type": "string", "maxLength": 400 },
+        "evidenceUrl": { "type": "string", "maxLength": 400 },
+        "iconName": { "type": "string", "maxLength": 40 },
+        "sortOrder": { "type": "number" },
+        "isPublic": { "type": "boolean" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "organization", "period", "description", "highlights", "iconName", "sortOrder", "isPublic", "ownerId", "createdAt", "updatedAt"]
+    },
+    "TimelineEvent": {
+      "title": "TimelineEvent",
+      "description": "A quarterly or milestone entry in the 2026 journey timeline.",
+      "type": "object",
+      "properties": {
+        "period": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "highlights": { "type": "array", "description": "Up to 8 highlights." },
+        "badges": { "type": "array", "description": "Up to 6 unboxed milestone labels." },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "sortOrder": { "type": "number" },
+        "isPublic": { "type": "boolean" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["period", "title", "summary", "highlights", "badges", "sortOrder", "isPublic", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Memory": {
+      "title": "Memory",
+      "description": "A photo, certificate, screenshot, or personal note stored in the Memory Vault.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "enum": ["Photograph", "Certificate", "Screenshot", "Moment", "Milestone"] },
+        "month": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "year": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 800 },
+        "storagePath": { "type": "string", "maxLength": 400 },
+        "tags": { "type": "array", "description": "Up to 8 tags." },
+        "isPublic": { "type": "boolean" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "category", "month", "year", "tags", "isPublic", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Goal": {
+      "title": "Goal",
+      "description": "A 2027 vision board goal with progress tracking and monthly milestones.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["Career", "Technology", "Projects", "Personal Growth"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 800 },
+        "progress": { "type": "number" },
+        "completed": { "type": "boolean" },
+        "targetMonth": { "type": "string", "maxLength": 40 },
+        "milestones": { "type": "array", "description": "Up to 8 milestone strings." },
+        "sortOrder": { "type": "number" },
+        "isPublic": { "type": "boolean" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "title", "progress", "completed", "milestones", "sortOrder", "isPublic", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Technology": {
+      "title": "Technology",
+      "description": "A technology skill categorized by honest learning stage.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["Currently Learning", "Used in Projects", "Exploring Next"] },
+        "focusArea": { "type": "string", "maxLength": 100 },
+        "note": { "type": "string", "maxLength": 300 },
+        "sortOrder": { "type": "number" },
+        "isPublic": { "type": "boolean" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "sortOrder", "isPublic", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Private contact submission from visitors; strictly readable only by admin.",
+      "type": "object",
+      "properties": {
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "senderEmail": { "type": "string", "minLength": 3, "maxLength": 160, "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderName", "senderEmail", "subject", "body", "read", "createdAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Marker document designating an authorized archive administrator UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/profile/{profileId}": { "schema": { "$ref": "#/entities/Profile" }, "description": "Singleton archive owner profile." },
+    "/projects/{projectId}": { "schema": { "$ref": "#/entities/Project" }, "description": "Portfolio project entries." },
+    "/achievements/{achievementId}": { "schema": { "$ref": "#/entities/Achievement" }, "description": "2026 achievement records." },
+    "/timeline/{eventId}": { "schema": { "$ref": "#/entities/TimelineEvent" }, "description": "2026 timeline chapters." },
+    "/memories/{memoryId}": { "schema": { "$ref": "#/entities/Memory" }, "description": "Memory vault photos, certificates, screenshots, and notes." },
+    "/goals/{goalId}": { "schema": { "$ref": "#/entities/Goal" }, "description": "2027 vision board goals and progress." },
+    "/technologies/{techId}": { "schema": { "$ref": "#/entities/Technology" }, "description": "Technology journey items." },
+    "/messages/{messageId}": { "schema": { "$ref": "#/entities/Message" }, "description": "Private visitor contact messages (admin-only reads)." },
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminRole" }, "description": "Authorized admin UID markers." }
+  }
+}
